@@ -724,3 +724,10 @@ Owner requested removal of unnecessary explanations/AI artifacts. Grouped My Dat
 ## 2026-11-28 | Evidence-driven native interface repairs
 
 - Owner requested continued improvements after operational emulator testing. Actual run 46156466081 returned 65/76 passing cases, including all 17 method-profile entries on both displays; retrieved and inspected screenshots. Implemented compact recorder/group/picker improvements, explicit Back parity, safe running-export navigation, closure guidance, actual map-dialog and software IME checks, and updated legacy label tests. Exact new source pin 48dd422c71bf2c03205fac1f2a70ee083be29163, native run 46159159129, source/media gates passed and build underway. Preserve original installation, SQLite29 and scientific methods; native acceptance pending. No charter or signer change.
+
+
+---
+
+## 2026-11-29 | Comprehensive audit of RC118 exact candidate
+
+- Owner requested comprehensive review. Native retest 46159159129 73/76 passed, screenshots and package verified. Recorded audit at 172e05fd12c9cc9d1b9e84dacebeacd09d305f67, with 15 prioritized findings including recorder IME/session clock, compact layout and map loading, coverage gaps, scientific identity/citations, photo rights, offline research scope, privacy, migration and performance. This is an evidence-based audit, no new app build or charter change; no full acceptance or public-release claim. Continue isolated development, prioritize real keyboard and clock verification. Existing deferred signing decision retained.

@@ -2751,8 +2751,7 @@ public class MainActivity extends Activity implements LocationListener {
         long wallElapsed=Math.max(0,now-startedAt);
         long activeElapsed=Math.max(0,wallElapsed-currentPausedMs(now));
         sessionClockView.setText("Active "+timeFmt(activeElapsed/1000)+
-            (wallElapsed-activeElapsed>=1000L?
-                " · Session "+timeFmt(wallElapsed/1000):""));
+            " · Session "+timeFmt(wallElapsed/1000));
         long unitElapsed=-1,target=0;
         String label="SURVEY";
         if(method.equals("point_count")){

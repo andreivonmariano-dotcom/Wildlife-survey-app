@@ -279,11 +279,11 @@ public class MainActivity extends Activity implements LocationListener {
         startGpsBanner.setTextColor(UiKit.AMBER);
         hud.addView(startGpsBanner);
         refreshStartGpsBanner();
+        final LinearLayout compactHud=largeText?vertical():null;
         if(!largeText)root.addView(hud,hudLp);
         else {
             // Keep effort timing and GPS quality available at a glance.
             // The full session, station progress and start-fix history stay accessible.
-            LinearLayout compactHud=vertical();
             compactHud.setBackground(UiKit.surface(this));
             compactHud.setPadding(dp(10),dp(2),dp(10),dp(2));
             compactClockView=label("Active 00:00:00 · survey details",13,true);
@@ -1044,11 +1044,18 @@ public class MainActivity extends Activity implements LocationListener {
             if(inputKeyboardVisible==keyboardShown)return;
             inputKeyboardVisible=keyboardShown;
             top.setVisibility(keyboardShown?View.GONE:View.VISIBLE);
-            if(compactClockView!=null){
-                compactClockView.setVisibility(keyboardShown?View.GONE:View.VISIBLE);
-                if(compactGpsView!=null)
-                    compactGpsView.setVisibility(keyboardShown?View.GONE:View.VISIBLE);
-            }else hud.setVisibility(keyboardShown?View.GONE:View.VISIBLE);
+            if(compactHud!=null)compactHud.setVisibility(keyboardShown?View.GONE:View.VISIBLE);
+            else hud.setVisibility(keyboardShown?View.GONE:View.VISIBLE);
+            // Scroll the currently focused input into the resized form after the
+            // status card has collapsed. Never transfer focus or open the IME here.
+            if(keyboardShown){
+                View focused=root.findFocus();
+                if(focused instanceof EditText)focused.post(()->{
+                    if(inputKeyboardVisible&&focused.isAttachedToWindow()&&focused.hasFocus())
+                        focused.requestRectangleOnScreen(new android.graphics.Rect(
+                            0,0,focused.getWidth(),focused.getHeight()),true);
+                });
+            }
             progressView.setVisibility(keyboardShown||
                 progressView.getText().length()==0?View.GONE:View.VISIBLE);
         });
@@ -1439,12 +1446,12 @@ public class MainActivity extends Activity implements LocationListener {
     private void refreshSaveEligibility(){
         if(saveEligibilityView==null)return;
         String message="";
-        if(!active)message="Begin the survey before recording an observation.";
-        else if(surveyPaused)message="Effort paused. Resume sampling to save a detection.";
+        if(!active)message="Start the survey to save observations.";
+        else if(surveyPaused)message="Effort paused. Resume to save.";
         else if(method.equals("point_count")&&pointCountId==null)
-            message="Start a point count at its station before saving detections.";
+            message="Start the point count to save detections.";
         else if(requiresGenericUnit()&&samplingUnitId==null)
-            message="Start a sampling station visit before saving detections.";
+            message="Start the station visit to save detections.";
         if(!message.contentEquals(saveEligibilityView.getText()))
             saveEligibilityView.setText(message);
         saveEligibilityView.setVisibility(message.isEmpty()?View.GONE:View.VISIBLE);
@@ -2792,14 +2799,16 @@ public class MainActivity extends Activity implements LocationListener {
                 statusDetailsPanel.getVisibility()==View.VISIBLE?"Hide details":"More details";
             boolean veryLarge=getResources().getConfiguration().fontScale>=1.9f;
             String summary=veryLarge?
-                ("Time "+timeFmt(activeElapsed/1000)+(surveyPaused?" · PAUSED":"")):
-                ("Session excl. pauses "+timeFmt(activeElapsed/1000)+
+                ("Active "+timeFmt(activeElapsed/1000)+(surveyPaused?" · PAUSED":"")):
+                ("Active "+timeFmt(activeElapsed/1000)+
                     (surveyPaused?" · PAUSED":"")+" · "+disclosure);
             if(hasStationUnits()||method.equals("line_transect")||method.equals("ves_transect"))
                 summary+="\n"+eventView.getText();
             compactClockView.setText(summary);
-            compactClockView.setContentDescription(summary+
-                ". Tap to expand or collapse session timing and station progress");
+            compactClockView.setContentDescription(summary+". "+
+                (statusDetailsPanel!=null&&statusDetailsPanel.getVisibility()==View.VISIBLE?
+                    "Collapse session timing and station progress":
+                    "Expand session timing and station progress"));
         }
         if(!surveyPaused&&near&&!nearEndNotified){
             nearEndNotified=true;toast("30 seconds remaining");vibrateIfEnabled(160);

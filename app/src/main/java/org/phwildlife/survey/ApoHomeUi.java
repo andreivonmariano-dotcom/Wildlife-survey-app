@@ -38,6 +38,8 @@ public final class ApoHomeUi {
         block.setPadding(dp(a,1),dp(a,5),dp(a,1),dp(a,16));
         LinearLayout top=new LinearLayout(a);
         top.setGravity(Gravity.CENTER_VERTICAL);
+        android.content.res.Configuration cfg=a.getResources().getConfiguration();
+        boolean stackHeader=cfg.screenWidthDp<360||cfg.fontScale>=1.3f;
         ImageView emblem=new ImageView(a);
         emblem.setImageResource(R.drawable.apo_splash_mark);
         emblem.setScaleType(ImageView.ScaleType.FIT_CENTER);
@@ -52,9 +54,9 @@ public final class ApoHomeUi {
         brand.setLetterSpacing(.01f);
         identity.addView(brand);
         // Readable compact subtitle for narrow screens with 200% font scaling.
-        TextView edition=label(a,ApoVisualSystem.largeText(a)?"WILDLIFE":
-            "PHILIPPINE WILDLIFE",11,ApoVisualSystem.MUTED,true);
-        edition.setSingleLine(true);
+        TextView edition=label(a,"PHILIPPINE WILDLIFE",11,ApoVisualSystem.MUTED,true);
+        edition.setSingleLine(false);
+        edition.setBreakStrategy(android.text.Layout.BREAK_STRATEGY_HIGH_QUALITY);
         edition.setLetterSpacing(ApoVisualSystem.largeText(a)?0f:.075f);
         identity.addView(edition);
         top.addView(identity,new LinearLayout.LayoutParams(0,-2,1));
@@ -69,8 +71,16 @@ public final class ApoHomeUi {
         config.setClickable(true);
         config.setFocusable(true);
         config.setOnClickListener(v->settings.run());
-        top.addView(config);
-        block.addView(top);
+        if(stackHeader){
+            block.addView(top,new LinearLayout.LayoutParams(-1,-2));
+            LinearLayout.LayoutParams settingsParams=new LinearLayout.LayoutParams(-2,-2);
+            settingsParams.gravity=Gravity.END;
+            settingsParams.topMargin=dp(a,4);
+            block.addView(config,settingsParams);
+        }else{
+            top.addView(config);
+            block.addView(top,new LinearLayout.LayoutParams(-1,-2));
+        }
         return block;
     }
 
@@ -171,7 +181,9 @@ public final class ApoHomeUi {
         LinearLayout block=new LinearLayout(a);
         block.setOrientation(LinearLayout.VERTICAL);
         block.setPadding(dp(a,2),dp(a,15),dp(a,2),dp(a,11));
-        block.addView(label(a,title,20,ApoVisualSystem.INK,true));
+        TextView heading=label(a,title,20,ApoVisualSystem.INK,true);
+        if(android.os.Build.VERSION.SDK_INT>=28)heading.setAccessibilityHeading(true);
+        block.addView(heading);
         if(description!=null&&!description.trim().isEmpty()){
             TextView sub=label(a,description,14,ApoVisualSystem.MUTED,false);
             LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);

@@ -207,9 +207,19 @@ public final class ApoHomeUi {
         content.setMinimumHeight(dp(a,88));
         content.setBackground(new RippleDrawable(ColorStateList.valueOf(0x50FFFFFF),
             ApoVisualSystem.surface(a,ApoVisualSystem.FOREST,Color.TRANSPARENT,18),null));
-        content.addView(label(a,title,20,Color.WHITE,true));
+        LinearLayout actionRow=new LinearLayout(a);
+        actionRow.setGravity(Gravity.CENTER_VERTICAL);
+        TextView actionTitle=label(a,title,20,Color.WHITE,true);
+        actionTitle.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        actionRow.addView(actionTitle,new LinearLayout.LayoutParams(0,-2,1f));
+        TextView arrow=label(a,"›",26,Color.WHITE,false);
+        arrow.setGravity(Gravity.CENTER);
+        arrow.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        actionRow.addView(arrow,new LinearLayout.LayoutParams(dp(a,24),-2));
+        content.addView(actionRow,new LinearLayout.LayoutParams(-1,-2));
         if(description!=null&&!description.trim().isEmpty()){
             TextView sub=label(a,description,13,0xFFE5F2E7,false);
+            sub.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);
             lp.topMargin=dp(a,4);content.addView(sub,lp);
         }

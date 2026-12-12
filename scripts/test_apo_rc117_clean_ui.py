@@ -43,6 +43,15 @@ class ApoCleanUi(unittest.TestCase):
         self.assertNotIn("content.addView(methodFocus)",recorder)
         self.assertIn('eventView.setVisibility("opportunistic".equals(method)&&target<=0?',recorder)
 
+    def test_session_clock_is_independent_of_pause_duration(self):
+        recorder=source("MainActivity.java")
+        status=recorder.split("private void status(){",1)[1].split("private void exportZip(){",1)[0]
+        self.assertIn("long wallElapsed=Math.max(0,now-startedAt);",status)
+        self.assertIn("long activeElapsed=Math.max(0,wallElapsed-currentPausedMs(now));",status)
+        clock=status.split("long activeElapsed=",1)[1].split("long unitElapsed=",1)[0]
+        self.assertRegex(clock,r'sessionClockView\.setText\("Active "\+timeFmt\(activeElapsed/1000\)\+\s*" · Session "\+timeFmt\(wallElapsed/1000\)\);')
+        self.assertNotIn("?",clock)
+
     def test_transition_theme_and_reduced_motion(self):
         manifest=(ROOT/"app/src/main/AndroidManifest.xml").read_text(encoding="utf-8")
         self.assertIn('android:name=".ApoApplication"',manifest)

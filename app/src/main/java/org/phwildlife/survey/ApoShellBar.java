@@ -34,7 +34,7 @@ public final class ApoShellBar {
         item.setTypeface(Typeface.create("sans-serif-medium",Typeface.NORMAL));
         item.setTextColor(selected?Color.WHITE:ApoVisualSystem.FOREST);
         item.setGravity(Gravity.CENTER);
-        item.setMaxLines(2);
+        item.setBreakStrategy(android.text.Layout.BREAK_STRATEGY_HIGH_QUALITY);
         item.setMinHeight(ApoVisualSystem.dp(activity,54));
         item.setPadding(ApoVisualSystem.dp(activity,3),
             ApoVisualSystem.dp(activity,8),ApoVisualSystem.dp(activity,3),
@@ -84,7 +84,7 @@ public final class ApoShellBar {
             "utilities".equals(screen)||"records".equals(screen)||"biotools".equals(screen);
         android.content.res.Configuration cfg=activity.getResources().getConfiguration();
         boolean stacked=cfg.screenWidthDp<350||cfg.fontScale>=1.3f;
-        String[] labels=stacked?new String[]{"Field","Atlas","Map","Papers","Data"}:
+        String[] labels=stacked?new String[]{"Field","Atlas","Map","Research","My Data"}:
             new String[]{"Field","Atlas","Map","Research","My Data"};
         String[] names={"Fieldwork","Living Atlas","Offline Map","Research Library","My Data"};
         String[] tags={"fieldwork","atlas","map","research","data"};

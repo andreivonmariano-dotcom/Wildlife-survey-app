@@ -194,19 +194,27 @@ public final class RecorderUiEmulatorTest {
                 assertNotNull("Session section missing",samplingTools);
                 assertNotNull("Detection section missing",detectionTools);
                 if(activity.getResources().getConfiguration().fontScale>=1.60f){
-                    View compactClock=findContainingText(root,ultraLarge?"Time ":"More details");
+                    View compactClock=findContainingText(root,ultraLarge?"Active ":"More details");
                     View compactGps=findContainingText(root,ultraLarge?"Start GPS missing":"Start GPS unverified");
                     assertNotNull("Compact timing control missing",compactClock);
                     assertNotNull("Explicit survey-start GPS warning missing",compactGps);
                     assertTrue("Timing should be visible",compactClock.isShown());
+                    assertTrue("Compact clock identifies active effort",
+                        ((TextView)compactClock).getText().toString().startsWith("Active "));
+                    assertTrue("Collapsed timing action is named",
+                        compactClock.getContentDescription().toString().contains("Expand session timing"));
                     assertTrue("GPS warning should be visible",compactGps.isShown());
                     View hiddenClock=findContainingText(root,"Session 00:");
                     assertNotNull("Total session clock missing",hiddenClock);
                     assertFalse("Detail should start collapsed",hiddenClock.isShown());
                     compactClock.performClick();
                     assertTrue("Total clock should expand",hiddenClock.isShown());
+                    assertTrue("Expanded timing action is named",
+                        compactClock.getContentDescription().toString().contains("Collapse session timing"));
                     compactClock.performClick();
                     assertFalse("Detail should collapse",hiddenClock.isShown());
+                    assertTrue("Collapsed timing action returns",
+                        compactClock.getContentDescription().toString().contains("Expand session timing"));
                     View disclosure=findText(root,ultraLarge?
                         "Field tools":"Field tools");
                     assertNotNull("Compact survey-tool disclosure missing",disclosure);

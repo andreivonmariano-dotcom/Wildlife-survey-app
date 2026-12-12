@@ -32,6 +32,18 @@ class ApoCleanUi(unittest.TestCase):
         self.assertIn('matches.size()==1?" saved reference":" saved references"',bibliography)
         self.assertIn('tile(body,"Research Library"',atlas)
 
+    def test_home_header_reflows_without_abbreviating_identity(self):
+        cards=source("ApoHomeUi.java")
+        header=cards.split("public static View header(",1)[1].split("public static View module(",1)[0]
+        self.assertIn("boolean stackHeader=cfg.screenWidthDp<360||cfg.fontScale>=1.3f",header)
+        self.assertIn('label(a,"PHILIPPINE WILDLIFE"',header)
+        self.assertIn("edition.setSingleLine(false)",header)
+        self.assertNotIn("edition.setSingleLine(true)",header)
+        self.assertIn("block.addView(config,settingsParams)",header)
+        self.assertIn("config.setMinHeight(dp(a,48))",header)
+        self.assertIn("config.setOnClickListener(v->settings.run())",header)
+        self.assertIn("heading.setAccessibilityHeading(true)",cards)
+
     def test_recorder_keeps_lifecycle_without_duplicate_captions(self):
         recorder=source("MainActivity.java")
         for contract in ('UiKit.button(this,"End Survey","outline-danger")',

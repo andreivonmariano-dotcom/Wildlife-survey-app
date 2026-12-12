@@ -32,6 +32,18 @@ class ApoCleanUi(unittest.TestCase):
         self.assertIn('matches.size()==1?" saved reference":" saved references"',bibliography)
         self.assertIn('tile(body,"Research Library"',atlas)
 
+    def test_primary_action_and_compact_navigation_remain_readable(self):
+        cards=source("ApoHomeUi.java")
+        primary=cards.split("public static View primary(",1)[1].split("public static View resume(",1)[0]
+        self.assertIn("actionRow.addView(actionTitle,new LinearLayout.LayoutParams(0,-2,1f))",primary)
+        self.assertIn("arrow.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO)",primary)
+        self.assertIn("content.setOnClickListener(v->open.run())",primary)
+        shell=source("ApoShellBar.java")
+        self.assertNotIn("item.setMaxLines(2)",shell)
+        self.assertNotIn('"Papers","Data"',shell)
+        self.assertIn('new String[]{"Field","Atlas","Map","Research","My Data"}',shell)
+        self.assertIn("if(i==0||(stacked&&i==3))",shell)
+
     def test_home_header_reflows_without_abbreviating_identity(self):
         cards=source("ApoHomeUi.java")
         header=cards.split("public static View header(",1)[1].split("public static View module(",1)[0]

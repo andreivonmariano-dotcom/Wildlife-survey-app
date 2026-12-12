@@ -52,6 +52,18 @@ class ApoCleanUi(unittest.TestCase):
         self.assertRegex(clock,r'sessionClockView\.setText\("Active "\+timeFmt\(activeElapsed/1000\)\+\s*" · Session "\+timeFmt\(wallElapsed/1000\)\);')
         self.assertNotIn("?",clock)
 
+    def test_recorder_keyboard_reclaims_status_card_without_removing_actions(self):
+        recorder=source("MainActivity.java")
+        self.assertIn("if(compactHud!=null)compactHud.setVisibility(keyboardShown?View.GONE:View.VISIBLE)",recorder)
+        self.assertIn("if(inputKeyboardVisible&&focused.isAttachedToWindow()&&focused.hasFocus())",recorder)
+        self.assertIn("focused.requestRectangleOnScreen",recorder)
+        self.assertIn('("Active "+timeFmt(activeElapsed/1000)',recorder)
+        self.assertIn('"Expand session timing and station progress"',recorder)
+        self.assertIn('"Collapse session timing and station progress"',recorder)
+        self.assertIn('endSurveyButton.setOnClickListener(v->finishPrompt())',recorder)
+        self.assertIn('saveButton.setOnClickListener(v->save())',recorder)
+        self.assertIn('root.addView(footer)',recorder)
+
     def test_transition_theme_and_reduced_motion(self):
         manifest=(ROOT/"app/src/main/AndroidManifest.xml").read_text(encoding="utf-8")
         self.assertIn('android:name=".ApoApplication"',manifest)

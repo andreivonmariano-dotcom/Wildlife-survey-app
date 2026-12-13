@@ -51,6 +51,22 @@ class AtlasSingleEntryTest(unittest.TestCase):
         self.assertIn('chip.setMinHeight(dp(LikasDesignSystem.MIN_TOUCH_DP))',explorer)
         self.assertIn('chip.setSelected(active)',explorer)
 
+    def test_directory_reveals_group_and_sort_and_reflows_statuses(self):
+        ui=source("PhLibraryDirectoryActivity.java")
+        self.assertIn('chip.setSelected(active)',ui)
+        self.assertIn('groupScroll.post(()->{',ui)
+        self.assertIn('groupChips.getChildAt(selectedGroup)',ui)
+        self.assertIn('groupScroll.scrollTo(right-groupScroll.getWidth(),0)',ui)
+        self.assertIn('sortButton.setText(selectedSort==1?"Common name A–Z":',ui)
+        self.assertIn('sortButton.setContentDescription("Sort species, "+SORT[selectedSort])',ui)
+        self.assertIn('sortButton.setSingleLine(false)',ui)
+        self.assertIn('boolean enlarged=compactFilters;',ui)
+        self.assertIn('getResources().getConfiguration().screenWidthDp<350',ui)
+        self.assertIn('rarity.setMaxLines(Integer.MAX_VALUE)',ui)
+        self.assertIn('SOFT_INPUT_ADJUST_RESIZE',ui)
+        self.assertIn('case 6:clearFilters();break;',ui)
+        self.assertIn('savedOnly=savedCollectionMode;',ui)
+
     def test_canonical_directory_preserves_all_accounts_and_recorder_dock(self):
         directory=source("PhLibraryDirectoryActivity.java")
         self.assertIn('for(JSONObject r:PhLibraryBook01.entries(this))',directory)

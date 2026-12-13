@@ -46,6 +46,7 @@ public final class PhLibraryDirectoryActivity extends Activity {
     private EditText search;
     private TextView resultsCount,sortButton,filterButton,resetButton;
     private LinearLayout groupChips;
+    private HorizontalScrollView groupScroll;
     private ListView list;
     private SpeciesAdapter adapter;
     private int selectedGroup=0,selectedRarity=0,selectedIucn=0,selectedSort=0;
@@ -72,12 +73,23 @@ public final class PhLibraryDirectoryActivity extends Activity {
             chip.setBackground(PhLibrary2Ui.touch(this,
                 active?PhLibrary2Ui.FOREST:PhLibrary2Ui.IVORY,
                 active?Color.TRANSPARENT:PhLibrary2Ui.LINE,18));
+            chip.setSelected(active);
             chip.setContentDescription("Wildlife group "+GROUPS[i]+(active?", selected":""));
             chip.setClickable(true);chip.setFocusable(true);
             chip.setOnClickListener(v->{setGroup(j);filter();});
             LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-2,-2);
             lp.rightMargin=dp(7);groupChips.addView(chip,lp);
         }
+        // Reveal the selected group after layout, including restored and incoming filters.
+        groupScroll.post(()->{
+            View selected=groupChips.getChildAt(selectedGroup);
+            if(selected==null)return;
+            int left=selected.getLeft(),right=selected.getRight();
+            int visibleLeft=groupScroll.getScrollX();
+            int visibleRight=visibleLeft+groupScroll.getWidth();
+            if(left<visibleLeft)groupScroll.scrollTo(left,0);
+            else if(right>visibleRight)groupScroll.scrollTo(right-groupScroll.getWidth(),0);
+        });
     }
     private void choose(String title,String[] choices,int selected,java.util.function.IntConsumer select){
         new AlertDialog.Builder(this).setTitle(title)
@@ -155,9 +167,11 @@ public final class PhLibraryDirectoryActivity extends Activity {
             "Habitat: "+(selectedHabitat==0?"Any":PhLibraryHabitatFilter.NAMES[selectedHabitat]),
             "Rarity: "+(selectedRarity==0?"Any":TIERS[selectedRarity]),
             "IUCN: "+(selectedIucn==0?"Any":PhLibraryStatusBadge.status(STATUSES[selectedIucn])),
-            savedCollectionMode?"Reset filters":
-                savedOnly?"Saved species: Only saved":"Saved species: All"
+            savedCollectionMode?"Clear search and filters":
+                savedOnly?"Saved species: Only saved":"Saved species: All",
+            "Clear search and filters"
         };
+        if(savedCollectionMode)options=java.util.Arrays.copyOf(options,6);
         new AlertDialog.Builder(this).setTitle("Filter species")
             .setItems(options,(d,index)->{
                 switch(index){
@@ -173,6 +187,7 @@ public final class PhLibraryDirectoryActivity extends Activity {
                         if(savedCollectionMode)clearFilters();
                         else {savedOnly=!savedOnly;filter();}
                         break;
+                    case 6:clearFilters();break;
                     default:break;
                 }
             }).setNegativeButton("Close",null).show();
@@ -223,7 +238,9 @@ public final class PhLibraryDirectoryActivity extends Activity {
             (selectedHabitat!=0?1:0)+(family.isEmpty()?0:1)+
             (genus.isEmpty()?0:1)+((savedOnly&&!savedCollectionMode)?1:0);
         filterButton.setText(active==0?"Filters":"Filters · "+active);
-        sortButton.setText("Sort");
+        sortButton.setText(selectedSort==1?"Common name A–Z":
+            selectedSort==2?"Scientific name A–Z":"Sort");
+        sortButton.setContentDescription("Sort species, "+SORT[selectedSort]);
         if(resetButton!=null)resetButton.setVisibility(
             savedCollectionMode?(
                 PhLibraryBookmarks.all(this).isEmpty()?View.GONE:View.VISIBLE):
@@ -322,13 +339,13 @@ public final class PhLibraryDirectoryActivity extends Activity {
             // Keep ListView rows tappable; status explanations live on the species profile.
             rarity.setClickable(false);rarity.setFocusable(false);
             conservation.setClickable(false);conservation.setFocusable(false);
-            boolean enlarged=getResources().getConfiguration().fontScale>=1.6f;
+            boolean enlarged=compactFilters;
             // At 200% font, two half-width pills strand symbols and long IUCN names.
             // Stack full-width badges instead of shrinking readable text.
             h.badges.setOrientation(enlarged?LinearLayout.VERTICAL:LinearLayout.HORIZONTAL);
             rarity.setTextSize(11);conservation.setTextSize(11);
             rarity.setSingleLine(false);conservation.setSingleLine(false);
-            rarity.setMaxLines(2);conservation.setMaxLines(2);
+            rarity.setMaxLines(Integer.MAX_VALUE);conservation.setMaxLines(Integer.MAX_VALUE);
             LinearLayout rarityColumn=new LinearLayout(PhLibraryDirectoryActivity.this);
             rarityColumn.setOrientation(LinearLayout.VERTICAL);
             rarityColumn.addView(rarity,new LinearLayout.LayoutParams(-1,-2));
@@ -366,7 +383,8 @@ public final class PhLibraryDirectoryActivity extends Activity {
         getWindow().setNavigationBarColor(PhLibrary2Ui.PAPER);
         getWindow().getDecorView().setSystemUiVisibility(
             View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
-        getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN);
+        getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN|
+            WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         compactFilters=getResources().getConfiguration().fontScale>=1.6f ||
             getResources().getConfiguration().screenWidthDp<350;
         if(saved==null){
@@ -425,12 +443,12 @@ public final class PhLibraryDirectoryActivity extends Activity {
         search.setContentDescription("Search names, taxonomy and source text");
         UiKit.fieldInput(this,search);
         root.addView(search,new LinearLayout.LayoutParams(-1,-2));
-        HorizontalScrollView chips=new HorizontalScrollView(this);
-        chips.setHorizontalScrollBarEnabled(true);
-        chips.setContentDescription("Wildlife groups. Swipe horizontally for additional groups.");
+        groupScroll=new HorizontalScrollView(this);
+        groupScroll.setHorizontalScrollBarEnabled(true);
+        groupScroll.setContentDescription("Wildlife groups. Swipe horizontally for additional groups.");
         groupChips=new LinearLayout(this);groupChips.setOrientation(LinearLayout.HORIZONTAL);
         groupChips.setPadding(0,dp(6),0,dp(3));
-        chips.addView(groupChips);root.addView(chips);
+        groupScroll.addView(groupChips);root.addView(groupScroll);
         setGroup(selectedGroup);
 
         // All advanced filters stay in one searchable sheet.
@@ -440,10 +458,12 @@ public final class PhLibraryDirectoryActivity extends Activity {
             ()->choose("Sort species",SORT,selectedSort,i->selectedSort=i),false);
         if(compactFilters){
             filterButton.setTextSize(12);sortButton.setTextSize(12);
-            // 200% system font must fit inside the 48dp toolbar height.
+            // Wrap the selected sort label while keeping a minimum 48dp touch target.
             filterButton.setPadding(dp(6),dp(5),dp(6),dp(5));
             sortButton.setPadding(dp(6),dp(5),dp(6),dp(5));
         }
+        sortButton.setSingleLine(false);
+        filterButton.setSingleLine(false);
         tools.setBaselineAligned(false);
         LinearLayout.LayoutParams fl=new LinearLayout.LayoutParams(0,-2,1);
         tools.addView(filterButton,fl);

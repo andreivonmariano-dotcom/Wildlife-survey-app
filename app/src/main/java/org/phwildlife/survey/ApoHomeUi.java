@@ -35,9 +35,11 @@ public final class ApoHomeUi {
     public static View header(Activity a,Runnable settings){
         LinearLayout block=new LinearLayout(a);
         block.setOrientation(LinearLayout.VERTICAL);
-        block.setPadding(dp(a,1),dp(a,5),dp(a,1),dp(a,12));
+        block.setPadding(dp(a,1),dp(a,5),dp(a,1),dp(a,16));
         LinearLayout top=new LinearLayout(a);
         top.setGravity(Gravity.CENTER_VERTICAL);
+        android.content.res.Configuration cfg=a.getResources().getConfiguration();
+        boolean stackHeader=cfg.screenWidthDp<360||cfg.fontScale>=1.3f;
         ImageView emblem=new ImageView(a);
         emblem.setImageResource(R.drawable.apo_splash_mark);
         emblem.setScaleType(ImageView.ScaleType.FIT_CENTER);
@@ -52,9 +54,9 @@ public final class ApoHomeUi {
         brand.setLetterSpacing(.01f);
         identity.addView(brand);
         // Readable compact subtitle for narrow screens with 200% font scaling.
-        TextView edition=label(a,ApoVisualSystem.largeText(a)?"WILDLIFE":
-            "PHILIPPINE WILDLIFE",11,ApoVisualSystem.MUTED,true);
-        edition.setSingleLine(true);
+        TextView edition=label(a,"PHILIPPINE WILDLIFE",11,ApoVisualSystem.MUTED,true);
+        edition.setSingleLine(false);
+        edition.setBreakStrategy(android.text.Layout.BREAK_STRATEGY_HIGH_QUALITY);
         edition.setLetterSpacing(ApoVisualSystem.largeText(a)?0f:.075f);
         identity.addView(edition);
         top.addView(identity,new LinearLayout.LayoutParams(0,-2,1));
@@ -69,14 +71,65 @@ public final class ApoHomeUi {
         config.setClickable(true);
         config.setFocusable(true);
         config.setOnClickListener(v->settings.run());
-        top.addView(config);
-        block.addView(top);
+        if(stackHeader){
+            block.addView(top,new LinearLayout.LayoutParams(-1,-2));
+            LinearLayout.LayoutParams settingsParams=new LinearLayout.LayoutParams(-2,-2);
+            settingsParams.gravity=Gravity.END;
+            settingsParams.topMargin=dp(a,4);
+            block.addView(config,settingsParams);
+        }else{
+            top.addView(config);
+            block.addView(top,new LinearLayout.LayoutParams(-1,-2));
+        }
         return block;
     }
 
     /** One accessible card component for top-level destinations. */
     public static View module(Activity a,String number,String title,String description,Runnable open) {
         return navigationCard(a,number,title,description,open,false);
+    }
+
+    /** A compact, adaptive pair of Home shortcuts. Each child remains a complete
+     * native touch target. At narrow widths or large system text, stack them. */
+    public static View shortcutPair(Activity a,String first,Runnable firstAction,
+            String second,Runnable secondAction) {
+        LinearLayout pair=new LinearLayout(a);
+        android.content.res.Configuration cfg=a.getResources().getConfiguration();
+        boolean stacked=cfg.screenWidthDp<360||cfg.fontScale>=1.3f;
+        pair.setOrientation(stacked?LinearLayout.VERTICAL:LinearLayout.HORIZONTAL);
+        View left=shortcut(a,first,firstAction);
+        View right=shortcut(a,second,secondAction);
+        if(stacked){
+            pair.addView(left,new LinearLayout.LayoutParams(-1,-2));
+            LinearLayout.LayoutParams next=new LinearLayout.LayoutParams(-1,-2);
+            next.topMargin=dp(a,8);
+            pair.addView(right,next);
+        }else{
+            pair.addView(left,new LinearLayout.LayoutParams(0,-1,1f));
+            LinearLayout.LayoutParams next=new LinearLayout.LayoutParams(0,-1,1f);
+            next.leftMargin=dp(a,8);
+            pair.addView(right,next);
+        }
+        return pair;
+    }
+
+    private static View shortcut(Activity a,String title,Runnable open){
+        LinearLayout tile=new LinearLayout(a);
+        tile.setOrientation(LinearLayout.VERTICAL);
+        tile.setGravity(Gravity.CENTER_VERTICAL);
+        tile.setMinimumHeight(dp(a,68));
+        tile.setPadding(dp(a,14),dp(a,12),dp(a,14),dp(a,12));
+        tile.setBackground(tapBackground(a,ApoVisualSystem.LEAF_PALE,
+            ApoVisualSystem.BORDER,14));
+        TextView heading=label(a,title,16,ApoVisualSystem.FOREST,true);
+        heading.setBreakStrategy(android.text.Layout.BREAK_STRATEGY_HIGH_QUALITY);
+        tile.addView(heading,new LinearLayout.LayoutParams(-1,-2));
+        tile.setTag("apo_home_shortcut_"+title);
+        tile.setContentDescription("Open "+title);
+        tile.setClickable(true);
+        tile.setFocusable(true);
+        tile.setOnClickListener(v->open.run());
+        return tile;
     }
 
     /** Smaller card for a secondary, contextual tool. */
@@ -114,7 +167,7 @@ public final class ApoHomeUi {
         row.addView(chevron,new LinearLayout.LayoutParams(dp(a,25),-2));
         row.setClickable(true);
         row.setFocusable(true);
-        row.setContentDescription("Open "+title);
+        row.setContentDescription("Open "+title+(description==null||description.trim().isEmpty()?"":". "+description));
         row.setOnClickListener(v->open.run());
         LinearLayout wrapper=new LinearLayout(a);
         wrapper.setOrientation(LinearLayout.VERTICAL);
@@ -128,7 +181,9 @@ public final class ApoHomeUi {
         LinearLayout block=new LinearLayout(a);
         block.setOrientation(LinearLayout.VERTICAL);
         block.setPadding(dp(a,2),dp(a,15),dp(a,2),dp(a,11));
-        block.addView(label(a,title,20,ApoVisualSystem.INK,true));
+        TextView heading=label(a,title,20,ApoVisualSystem.INK,true);
+        if(android.os.Build.VERSION.SDK_INT>=28)heading.setAccessibilityHeading(true);
+        block.addView(heading);
         if(description!=null&&!description.trim().isEmpty()){
             TextView sub=label(a,description,14,ApoVisualSystem.MUTED,false);
             LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);
@@ -149,12 +204,22 @@ public final class ApoHomeUi {
         content.setOrientation(LinearLayout.VERTICAL);
         content.setGravity(Gravity.CENTER_VERTICAL);
         content.setPadding(dp(a,18),dp(a,15),dp(a,18),dp(a,15));
-        content.setMinimumHeight(dp(a,76));
+        content.setMinimumHeight(dp(a,88));
         content.setBackground(new RippleDrawable(ColorStateList.valueOf(0x50FFFFFF),
             ApoVisualSystem.surface(a,ApoVisualSystem.FOREST,Color.TRANSPARENT,18),null));
-        content.addView(label(a,title,20,Color.WHITE,true));
+        LinearLayout actionRow=new LinearLayout(a);
+        actionRow.setGravity(Gravity.CENTER_VERTICAL);
+        TextView actionTitle=label(a,title,20,Color.WHITE,true);
+        actionTitle.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        actionRow.addView(actionTitle,new LinearLayout.LayoutParams(0,-2,1f));
+        TextView arrow=label(a,"›",26,Color.WHITE,false);
+        arrow.setGravity(Gravity.CENTER);
+        arrow.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        actionRow.addView(arrow,new LinearLayout.LayoutParams(dp(a,24),-2));
+        content.addView(actionRow,new LinearLayout.LayoutParams(-1,-2));
         if(description!=null&&!description.trim().isEmpty()){
             TextView sub=label(a,description,13,0xFFE5F2E7,false);
+            sub.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);
             lp.topMargin=dp(a,4);content.addView(sub,lp);
         }

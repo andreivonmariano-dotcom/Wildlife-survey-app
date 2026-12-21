@@ -279,21 +279,17 @@ public final class PhLibraryBook01 {
         LinearLayout tools=new LinearLayout(a);tools.setGravity(android.view.Gravity.CENTER_VERTICAL);
         TextView original=PhLibrary2Ui.text(a,"Text size",13,
             PhLibrary2Ui.MUTED,false,false);
-        tools.addView(original,new LinearLayout.LayoutParams(0,-2,1));
+        parent.addView(original,new LinearLayout.LayoutParams(-1,-2));
         TextView smaller=PhLibrary2Ui.action(a,"A−",()->{},false);
         TextView larger=PhLibrary2Ui.action(a,"A+",()->{},false);
-        tools.addView(smaller,new LinearLayout.LayoutParams(PhLibrary2Ui.dp(a,51),
-            PhLibrary2Ui.dp(a,48)));
-        LinearLayout.LayoutParams plus=new LinearLayout.LayoutParams(PhLibrary2Ui.dp(a,51),
-            PhLibrary2Ui.dp(a,48));plus.leftMargin=PhLibrary2Ui.dp(a,7);
-        if(large){
-            for(TextView adjust:new TextView[]{smaller,larger}){
-                adjust.setTextSize(12);
-                adjust.setPadding(PhLibrary2Ui.dp(a,7),PhLibrary2Ui.dp(a,5),
-                    PhLibrary2Ui.dp(a,7),PhLibrary2Ui.dp(a,5));
-            }
-        }
-        tools.addView(larger,plus);parent.addView(tools);
+        smaller.setContentDescription("Decrease article text size");
+        larger.setContentDescription("Increase article text size");
+        tools.setBaselineAligned(false);
+        tools.addView(smaller,new LinearLayout.LayoutParams(0,-2,1));
+        LinearLayout.LayoutParams plus=new LinearLayout.LayoutParams(0,-2,1);
+        plus.leftMargin=PhLibrary2Ui.dp(a,8);
+        tools.addView(larger,plus);
+        parent.addView(tools,new LinearLayout.LayoutParams(-1,-2));
 
         TextView article=PhLibrary2Ui.text(a,record.optString("p"),17.5f,
             PhLibrary2Ui.INK,false,false);

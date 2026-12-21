@@ -679,3 +679,7 @@ Owner requested removal of unnecessary explanations/AI artifacts. Grouped My Dat
 ## 2026-11-29 | Comprehensive audit of RC118 exact candidate
 
 - Owner requested comprehensive review. Native retest 46159159129 73/76 passed, screenshots and package verified. Recorded audit at 172e05fd12c9cc9d1b9e84dacebeacd09d305f67, with 15 prioritized findings including recorder IME/session clock, compact layout and map loading, coverage gaps, scientific identity/citations, photo rights, offline research scope, privacy, migration and performance. This is an evidence-based audit, no new app build or charter change; no full acceptance or public-release claim. Continue isolated development, prioritize real keyboard and clock verification. Existing deferred signing decision retained.
+
+## Reader controls on review/apo-reader (base d27960b)
+
+Give the article font controls a dedicated row and retain the shared 48 dp minimum height. Keep the existing persisted font steps and Book 01 content unchanged. Native review pending.

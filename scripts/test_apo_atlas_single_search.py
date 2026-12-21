@@ -7,6 +7,23 @@ SRC=BASE/"app/src/main/java/org/phwildlife/survey"
 def source(name):return (SRC/name).read_text(encoding="utf-8")
 
 class AtlasSingleEntryTest(unittest.TestCase):
+    def test_reader_size_controls_reflow_without_shrinking(self):
+        book=source("PhLibraryBook01.java")
+        row=book.split("LinearLayout tools=",1)[1].split("TextView article=",1)[0]
+        self.assertIn("parent.addView(original",row)
+        self.assertNotIn("tools.addView(original",row)
+        self.assertIn("tools.addView(smaller,new LinearLayout.LayoutParams(0,-2,1))",row)
+        self.assertIn("plus=new LinearLayout.LayoutParams(0,-2,1)",row)
+        self.assertIn("tools.addView(larger,plus)",row)
+        self.assertNotIn("setTextSize(",row)
+        self.assertIn("t.setMinHeight(dp(a,48))",source("PhLibrary2Ui.java"))
+
+    def test_reader_size_labels_match_font_steps(self):
+        book=source("PhLibraryBook01.java")
+        for view,label,step in [("smaller","Decrease",-1),("larger","Increase",1)]:
+            self.assertIn(f'{view}.setContentDescription("{label} article text size")',book)
+            self.assertIn(f"{view}.setOnClickListener(v->changeFont(a,prefs,article,{step}))",book)
+
     def test_landing_exposes_one_species_search_and_useful_scoped_routes(self):
         ui=source("LikasLibraryActivity.java")
         self.assertEqual(ui.count('search.setHint("Search species")'),1)
